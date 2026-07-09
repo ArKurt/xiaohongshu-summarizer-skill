@@ -27,6 +27,12 @@ It operates in two distinct phases:
 - `python3` (Required to download images and stitch the raw data markdown)
 - `requests` Python package (`pip install requests`) — used by `parse.py` to download images
 
+### Download Safety
+- Image downloads are restricted to HTTPS URLs on `xhscdn.com` and `xiaohongshu.com` domains.
+- Redirects are disabled, responses must be recognized image data, and downloads use a 15 MB default threshold with an automatic large-image mode up to 50 MB.
+- Saved image extensions are derived from the response content type and file signature.
+- Some note images may still fail because Xiaohongshu CDN URLs can be time-limited or require browser context. The script logs skipped images instead of silently treating them as downloaded.
+
 ---
 
 ## Usage Instructions
@@ -53,7 +59,7 @@ Execute the wrapper script in `scripts/run.sh`. It accepts the following argumen
 
 Once the bash script finishes successfully, navigate to the `OUTPUT_DIRECTORY` and use your file reading capabilities to ingest the generated `[keyword]_raw_data.md` file.
 
-Inside this file, you will find descriptions, comments, and file paths pointing to `post_X_img_Y.webp` or `post_X_img_Y.jpg`. 
+Inside this file, you will find descriptions, comments, and file paths pointing to downloaded image files such as `post_X_img_Y.png`, `post_X_img_Y.webp`, or `post_X_img_Y.jpg`.
 
 ### Step 3: Synthesis & Summarization
 
@@ -61,7 +67,7 @@ Inside this file, you will find descriptions, comments, and file paths pointing 
 
 Follow these strict compilation rules:
 - **Do not list posts individually** (e.g. avoid "Post 1: ... Post 2: ...").  
-- **Read the Images:** You MUST use your file reading and vision capabilities on the `.webp` or `.jpg` image files found in the raw data directory to interpret their contents.
+- **Read the Images:** You MUST use your file reading and vision capabilities on the downloaded image files found in the raw data directory to interpret their contents.
 - **Detailed & Comprehensive Synthesis:** Provide a highly detailed summary that includes diverse viewpoints, nuances, and specific examples found across different posts. Avoid over-summarizing or losing important context; preserve the richness and diversity of the information.
 - **Extract and merge themes:** Group ideas by concepts, steps, recurring themes, or pros/cons.  
 - **Evaluate comments:** Merge insights from valuable comments directly into the core narrative. Skip useless or repetitive comments, but preserve diverse opinions or helpful counter-arguments from the comments section.

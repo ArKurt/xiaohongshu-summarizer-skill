@@ -16,7 +16,11 @@ fi
 
 mkdir -p "$OUTPUT_DIR"
 
-SCRIPT_PATH="/tmp/xhs_scrape_$$.js"
+SCRIPT_PATH="$(mktemp "${TMPDIR:-/tmp}/xhs_scrape.XXXXXX.js")"
+cleanup() {
+    rm -f "$SCRIPT_PATH"
+}
+trap cleanup EXIT
 
 export KEYWORD MAX_POSTS
 cat << 'EOF' > "$SCRIPT_PATH"
@@ -26,7 +30,6 @@ async page => {
     await page.goto(\`https://www.xiaohongshu.com/search_result?keyword=\${keyword}&source=web_explore_feed\`, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(4000); 
 
-    const maxPostsLimit = 10;
     const results = [];
     
     // get the note items covers
@@ -138,5 +141,4 @@ playwright-cli run-code "$(< "$SCRIPT_PATH")" > "$OUTPUT_DIR/xhs_data.json"
 
 echo "Parsing results and downloading images..."
 python3 "$(dirname "$0")/parse.py" "$KEYWORD" "$OUTPUT_DIR/xhs_data.json" "$OUTPUT_DIR"
-rm -f "$SCRIPT_PATH"
 echo "Raw markdown and artifacts saved to $OUTPUT_DIR"
